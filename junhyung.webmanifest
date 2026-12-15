@@ -1,0 +1,29 @@
+{
+ "name": "준형 공부",
+ "short_name": "준형 공부",
+ "start_url": "./junhyung.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#2f9a50",
+ "theme_color": "#2f9a50",
+ "icons": [
+  {
+   "src": "icons/junhyung-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/junhyung-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/junhyung-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

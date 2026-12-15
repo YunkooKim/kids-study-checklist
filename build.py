@@ -96,21 +96,51 @@ DATA_REPO = 'YunkooKim/kids-study-data'  # 기록(JSON)을 저장할 공개 저�
 KIDS = [
   dict(file='minjun.html', id='minjun', name='김민준', title='민준이 학습 체크리스트', h1='민준 탐정의 공부 사건부',
        intro='할 일을 하나 할 때마다 단서 하나 발견! 단서를 다 모아 사건을 해결하면 ‘참 잘했어요’ 도장을 받아요.',
-       calnote='돋보기가 있는 날은 사건을 해결한(할 일을 다 한) 날이에요.', hubColor='#8c2f39', kind='icons', unit='단서', doneCap='사건 해결!', icon=CLUE, char=DETECTIVE,
+       calnote='돋보기가 있는 날은 사건을 해결한(할 일을 다 한) 날이에요.', hubColor='#8c2f39', app='민준 공부', kind='icons', unit='단서', doneCap='사건 해결!', icon=CLUE, char=DETECTIVE,
        say=['오늘의 사건, 조사 시작!', '단서 {n}개 발견! {left}개만 더 찾자!', '사건 해결! 오늘 숙제 끝!'],
        vars='--bg:light-dark(#fbf1ea,#1d1517);--hero:#8c2f39;--heroInk:#fff7ec;--heroDeco:repeating-linear-gradient(90deg,#6e2430 0 22px,#7d2a35 22px 44px);--acc:#8c2f39;--part:light-dark(#f4dcd5,#43262a);--full:light-dark(#e9b98e,#6e4a2a);',
        search='초등학생 한 아이의 매일 학습 체크리스트. 돋보기를 든 꼬마 탐정 캐릭터가 함께하며 할 일을 하나 할 때마다 단서를 하나 찾고, 모두 마치면 사건 해결과 함께 ‘참 잘했어요’ 도장이 찍힌다. 할 일은 자유롭게 추가·수정하고, 오늘의 공부 달성률·달력·JSON 백업을 제공한다. 숙제 체크표, 스티커판, 습관 트래커와 비슷하다.'),
   dict(file='junhyung.html', id='junhyung', name='김준형', title='준형이 학습 체크리스트', h1='준형이의 골인 공부',
        intro='할 일 하나마다 공이 골대로 한 칸! 골인하면 ‘참 잘했어요’ 도장을 받아요.',
-       calnote='축구공이 있는 날은 할 일을 다 한 날이에요.', hubColor='#2f9a50', kind='ball', icon=BALL, char=KICKER,
+       calnote='축구공이 있는 날은 할 일을 다 한 날이에요.', hubColor='#2f9a50', app='준형 공부', kind='ball', icon=BALL, char=KICKER,
        say=['킥오프! 오늘도 출발!', '드리블 {n}번 성공! {left}칸만 더!', '골~인! 오늘 할 일 끝!'],
        vars='--bg:light-dark(#eef7ee,#141c16);--hero:#2f9a50;--heroInk:#ffffff;--heroDeco:repeating-linear-gradient(90deg,#27884a 0 40px,#2f9a50 40px 80px);--acc:#1f5fd6;--part:light-dark(#d4edd9,#22402b);--full:light-dark(#8fd3a2,#2f6844);',
        search='초등학생 한 아이의 매일 학습 체크리스트. 축구 캐릭터가 함께하며 할 일을 하나 할 때마다 축구공이 골대로 한 칸씩 움직이고, 모두 마치면 ‘참 잘했어요’ 도장이 찍힌다. 할 일은 자유롭게 추가·수정하고, 오늘의 공부 달성률·달력·JSON 백업을 제공한다. 숙제 체크표, 스티커판, 습관 트래커와 비슷하다.'),
 ]
 
+
+import subprocess
+(here / 'icons').mkdir(exist_ok=True)
+
+def nest(svg, x, y, w, h):
+    # 캐릭터 SVG를 아이콘 안에 배치
+    return svg.replace('<svg viewBox="0 0 220 210"', f'<svg x="{x}" y="{y}" width="{w}" height="{h}" viewBox="0 0 220 210"', 1)
+
+def make_icon(name, body, bg, mbody):
+    # body: 일반 아이콘(아이폰·안드로이드), mbody: 안드로이드 maskable(원·물방울 모양으로 잘려도 보이게 가운데 80% 안에)
+    for suffix, b, sizes in (('', body, (180, 192, 512)), ('-maskable', mbody, (512,))):
+        svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="{bg}"/>{b}</svg>'
+        src = here / 'icons' / f'{name}{suffix}.svg'
+        src.write_text(svg, encoding='utf-8')
+        for size in sizes:
+            subprocess.run(['rsvg-convert', '-w', str(size), '-h', str(size), str(src), '-o', str(here / 'icons' / f'{name}{suffix}-{size}.png')], check=True)
+
+def app_head(name, title, color, start):
+    (here / f'{name}.webmanifest').write_text(json.dumps({
+        'name': title, 'short_name': title, 'start_url': f'./{start}', 'scope': './', 'display': 'standalone',
+        'background_color': color, 'theme_color': color,
+        'icons': [{'src': f'icons/{name}-192.png', 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any'},
+                  {'src': f'icons/{name}-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any'},
+                  {'src': f'icons/{name}-maskable-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]}, ensure_ascii=False, indent=1), encoding='utf-8')
+    return (f'<link rel="apple-touch-icon" href="icons/{name}-180.png">\n<link rel="icon" type="image/png" href="icons/{name}-180.png">\n'
+            f'<link rel="manifest" href="{name}.webmanifest">\n<meta name="apple-mobile-web-app-capable" content="yes">\n'
+            f'<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="{title}">\n'
+            f'<meta name="apple-mobile-web-app-status-bar-style" content="default">\n<meta name="theme-color" content="{color}">')
+
 for k in KIDS:
     cfg = dict(id=k['id'], name=k['name'], kind=k['kind'], unit=k.get('unit',''), doneCap=k.get('doneCap',''), icon=k['icon'], say=k['say'], repo=DATA_REPO)
-    out = (tpl.replace('__TITLE__', k['title']).replace('__SEARCH__', k['search']).replace('__VARS__', k['vars'])
+    make_icon(k['id'], nest(k['char'], 36, 60, 440, 420), k['hubColor'], nest(k['char'], 106, 116, 300, 286))
+    out = (tpl.replace('__APPHEAD__', app_head(k['id'], k['app'], k['hubColor'], k['file'])).replace('__TITLE__', k['title']).replace('__SEARCH__', k['search']).replace('__VARS__', k['vars'])
               .replace('__CHAR__', k['char']).replace('__H1__', k['h1']).replace('__INTRO__', k['intro'])
               .replace('__CALNOTE__', k['calnote']).replace('__REPO__', DATA_REPO)
               .replace('__CFG__', json.dumps(cfg, ensure_ascii=False).replace('<', '\\u003c')))
@@ -119,11 +149,15 @@ for k in KIDS:
     print('wrote', k['file'])
 
 # 첫 화면: 아이 선택
+make_icon('home', f'<rect x="256" width="256" height="512" fill="{KIDS[1]["hubColor"]}"/>' + nest(KIDS[0]['char'], -10, 140, 270, 258) + nest(KIDS[1]['char'], 250, 140, 270, 258), KIDS[0]['hubColor'],
+          f'<rect x="256" width="256" height="512" fill="{KIDS[1]["hubColor"]}"/>' + nest(KIDS[0]['char'], 84, 180, 168, 160) + nest(KIDS[1]['char'], 260, 180, 168, 160))
+hubhead = app_head('home', '아이들 공부', '#fff8e8', 'index.html')
 cards = ''.join(f'<a class="kid" href="{k["file"]}" style="--c:{k["hubColor"]}"><div class="pic">{k["char"]}</div><b>{k["h1"]}</b><span>{k["name"]} 체크리스트 열기 →</span></a>' for k in KIDS)
 hub = f"""<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>우리 아이 학습 체크리스트</title>
 <meta name="description" content="민준이와 준형이의 매일 학습 체크리스트">
+{hubhead}
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
 :root{{color-scheme:light dark;--bg:light-dark(#fff8e8,#1a1814);--ink:light-dark(#2b2410,#f3eedd)}}
