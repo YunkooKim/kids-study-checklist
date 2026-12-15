@@ -13,6 +13,7 @@
 --red:#e0362b;--ok:light-dark(#2f9e5b,#5fd08b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,b.j{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -98,8 +99,19 @@ textarea{width:100%;min-height:140px;font:13px/1.4 ui-monospace,monospace;border
 .editor li button.del.sure{background:var(--red);color:#fff}
 .addf{display:flex;gap:8px;flex-wrap:wrap}.addf input{flex:1 1 200px}
 .addf button{min-height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--ok);color:#fff;font-family:Jua,sans-serif;font-size:17px}
-.gh{margin-top:18px;padding-top:16px;border-top:2px dashed var(--line)}
-.gh h3{font-family:Jua,sans-serif;font-weight:400;font-size:20px;margin:0 0 4px}
+header{padding-top:22px}
+.gear{position:absolute;top:12px;right:12px;z-index:3;width:48px;height:48px;border:0;border-radius:14px;background:rgba(255,255,255,.92);color:#2b2410;display:grid;place-items:center}
+.gear svg{width:26px;height:26px}
+.gear .dot{position:absolute;top:7px;right:7px;width:11px;height:11px;border-radius:50%;background:#a7a39a;border:2px solid #fff}
+.dot.ok{background:#2f9e5b}.dot.err{background:#e0362b}.dot.wait{background:#f0a020}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;justify-content:flex-end}
+.sheet[hidden]{display:none}
+.sheet .panel{background:var(--card);width:min(460px,100%);height:100%;overflow-y:auto;padding:20px 18px 40px;box-shadow:-4px 0 20px rgba(0,0,0,.2)}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.phead h2{font-size:24px;margin:0}
+.x{min-width:44px;min-height:44px;border:0;border-radius:12px;background:var(--line);font-size:18px}
+.sec{margin-top:18px;padding-top:16px;border-top:2px dashed var(--line)}
+.sec h3{font-family:Jua,sans-serif;font-weight:400;font-size:20px;margin:0 0 4px}
 .ghstat{margin:0 0 10px;font-size:15px}.ghstat.ok{color:var(--ok)}.ghstat.err{color:var(--red)}
 .gh summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--soft)}
 footer{padding:28px 16px 40px;color:var(--soft);font-size:14px;text-align:center}
@@ -107,7 +119,9 @@ footer{padding:28px 16px 40px;color:var(--soft);font-size:14px;text-align:center
 </style>
 </head>
 <body>
-<header><div class="wrap hero">
+<header>
+<button id="gear" class="gear" aria-label="설정" aria-expanded="false" aria-controls="settings" title="설정"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.3 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5ZM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z" transform="translate(-1 0)"/></svg><i id="gdot" class="dot"></i></button>
+<div class="wrap hero">
   <div class="char" id="char">__CHAR__<div class="bubble" id="bubble" aria-live="polite"></div></div>
   <div class="htext">
     <h1>__H1__</h1>
@@ -140,23 +154,20 @@ footer{padding:28px 16px 40px;color:var(--soft);font-size:14px;text-align:center
     <div id="stats"></div>
   </div>
 
-  <div class="card">
+  <div class="card full">
     <h2>달력</h2>
     <p class="sub">__CALNOTE__ 날짜를 누르면 그날 기록으로 가요.</p>
     <div id="cal"></div>
   </div>
 
-  <div class="card">
-    <h2>기록 저장 (JSON)</h2>
-    <p class="sub" style="color:var(--ink)">체크할 때마다 이 휴대폰에 자동으로 쌓여요. 백업하거나 다른 폰으로 옮기려면 JSON으로 저장해 두고 ‘불러오기’로 합치면 돼요.</p>
-    <div class="btns">
-      <button id="save">JSON 파일로 저장</button>
-      <button id="copy" class="ghost">JSON 복사</button>
-      <label class="ghost">불러오기<input type="file" id="load" accept=".json,application/json"></label>
-      <button id="showjson" class="ghost">내용 보기 / 붙여넣기</button>
-    </div>
-    <p id="note" role="status"></p>
-    <div class="gh">
+</main>
+
+<div id="settings" class="sheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sttl">
+    <div class="phead"><h2 id="sttl">설정 · 기록 저장</h2><button id="sclose" class="x" aria-label="닫기">✕</button></div>
+    <p class="sub" style="color:var(--ink)">체크하면 자동으로 저장돼요. 이 화면은 처음 연결할 때나 백업할 때만 쓰면 돼요.</p>
+
+    <section class="sec">
       <h3>GitHub 자동 저장</h3>
       <p id="ghstat" class="ghstat" role="status"></p>
       <div class="btns"><button id="ghnow" hidden>지금 GitHub에 저장</button><button id="ghpull" class="ghost" hidden>GitHub에서 다시 받기</button></div>
@@ -166,14 +177,26 @@ footer{padding:28px 16px 40px;color:var(--soft);font-size:14px;text-align:center
         <form id="ghform" class="addf"><input id="ghtok" type="password" autocomplete="off" spellcheck="false" placeholder="GitHub 토큰 (github_pat_로 시작)" aria-label="GitHub 토큰"><button>연결</button></form>
         <div class="btns" style="margin-top:10px"><button type="button" id="ghoff" class="ghost" hidden>연결 해제</button></div>
       </details>
-    </div>
-    <div id="jsonbox" hidden>
-      <textarea id="ta" aria-label="JSON 기록"></textarea>
-      <div class="btns" style="margin-top:8px"><button id="applyta" class="ghost">붙여넣은 JSON 합치기</button></div>
-    </div>
+    </section>
+
+    <section class="sec">
+      <h3>JSON 백업</h3>
+      <p class="sub">이 휴대폰에도 자동으로 쌓여요. 따로 백업하거나 다른 폰으로 옮길 때 써요.</p>
+      <div class="btns">
+        <button id="save">JSON 파일로 저장</button>
+        <button id="copy" class="ghost">JSON 복사</button>
+        <label class="ghost">불러오기<input type="file" id="load" accept=".json,application/json"></label>
+        <button id="showjson" class="ghost">내용 보기 / 붙여넣기</button>
+      </div>
+      <p id="note" role="status"></p>
+      <div id="jsonbox" hidden>
+        <textarea id="ta" aria-label="JSON 기록"></textarea>
+        <div class="btns" style="margin-top:8px"><button id="applyta" class="ghost">붙여넣은 JSON 합치기</button></div>
+      </div>
+    </section>
+    <p class="sub" style="margin-top:18px">이 휴대폰 마지막 저장: <span id="saved">-</span></p>
   </div>
-</main>
-<footer>기록은 이 기기의 브라우저에만 저장돼요 · 마지막 저장 <span id="saved">-</span></footer>
+</div>
 
 <script>
 {
@@ -350,8 +373,8 @@ try{gh=JSON.parse(localStorage.getItem(GHK)||'null')}catch(e){}
 const enc=t=>{const b=new TextEncoder().encode(t);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)};
 const dec=c=>new TextDecoder().decode(Uint8Array.from(atob(c.replace(/\s/g,'')),ch=>ch.charCodeAt(0)));
 const hm=()=>new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
-function ghStat(t,cls){const el=$('ghstat');el.textContent=t;el.className='ghstat'+(cls?' '+cls:'')}
-function ghUi(){const on=!!gh;$('ghnow').hidden=$('ghpull').hidden=$('ghoff').hidden=!on;if(!on)ghStat('읽기 전용 · GitHub 기록을 보여주지만, 여기서 체크한 건 이 휴대폰에만 저장돼요.')}
+function ghStat(t,cls){const el=$('ghstat');el.textContent=t;el.className='ghstat'+(cls?' '+cls:'');$('gdot').className='dot '+(cls||'wait');$('gear').title='설정 · '+t}
+function ghUi(){const on=!!gh;$('ghnow').hidden=$('ghpull').hidden=$('ghoff').hidden=!on;if(!on){ghStat('읽기 전용 · GitHub 기록을 보여주지만, 여기서 체크한 건 이 휴대폰에만 저장돼요.');$('gdot').className='dot'}}
 async function ghReq(method,body){
   return fetch(API,{method,cache:'no-store',headers:{...(gh?{Authorization:'Bearer '+gh.token}:{}),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined});
 }
@@ -403,6 +426,12 @@ $('ghnow').onclick=()=>ghPush();
 $('ghpull').onclick=()=>ghSync(true);
 addEventListener('pageshow',e=>{if(e.persisted)ghSync()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ghSync()});
+
+const openSet=o=>{$('settings').hidden=!o;$('gear').setAttribute('aria-expanded',o);document.body.style.overflow=o?'hidden':'';(o?$('sclose'):$('gear')).focus()};
+$('gear').onclick=()=>openSet(true);
+$('sclose').onclick=()=>openSet(false);
+$('settings').addEventListener('click',e=>{if(e.target===$('settings'))openSet(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('settings').hidden)openSet(false)});
 
 showSaved();render();ghUi();ghSync();
 }
