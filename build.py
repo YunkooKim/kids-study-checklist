@@ -1,0 +1,142 @@
+# 공통 템플릿(_template.html)으로 아이별 페이지를 만든다:  python3 build.py
+import json, pathlib
+here = pathlib.Path(__file__).parent
+tpl = (here / '_template.html').read_text(encoding='utf-8')
+
+ACORN = ('<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="18.5" y="2" width="3" height="7" rx="1.5" fill="#5a3517"/>'
+         '<ellipse cx="20" cy="25" rx="11" ry="12.5" fill="#c07a34"/><ellipse cx="16" cy="24" rx="3" ry="6" fill="#dd9a55"/>'
+         '<path d="M6 17 Q20 3 34 17 Q34 21 20 21 Q6 21 6 17Z" fill="#6e4320"/>'
+         '<path d="M10 15 L30 15 M9 18 L31 18" stroke="#58331a" stroke-width="1"/></svg>')
+
+BALL = ('<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff" stroke="#222" stroke-width="1.6"/>'
+        '<polygon points="20,13 26.7,17.8 24.1,25.7 15.9,25.7 13.3,17.8" fill="#222"/>'
+        '<path d="M20 13V3.5M26.7 17.8L35.5 14.5M24.1 25.7L29.5 33.5M15.9 25.7L10.5 33.5M13.3 17.8L4.5 14.5" stroke="#222" stroke-width="1.5"/>'
+        '<path d="M15 3.2 20 6.5 25 3.2Z M34.5 10 35 17 38 19Z M2 19 5 17 5.5 10Z M8 31 12.5 35.5 13 33Z M27 33 27.5 35.5 32 31Z" fill="#222"/></svg>')
+
+SQUIRREL = '''<svg viewBox="0 0 220 210" role="img" aria-label="피그미다람쥐 캐릭터">
+<path d="M128 178C198 176 208 98 178 62C158 38 122 44 128 76C133 100 166 96 160 72" fill="none" stroke="#b5622a" stroke-width="38" stroke-linecap="round"/>
+<path d="M128 178C198 176 208 98 178 62C158 38 122 44 128 76" fill="none" stroke="#e29a57" stroke-width="14" stroke-linecap="round" opacity=".7"/>
+<ellipse cx="100" cy="150" rx="44" ry="46" fill="#cf7d3a"/>
+<ellipse cx="97" cy="158" rx="27" ry="33" fill="#f8dfb8"/>
+<ellipse cx="70" cy="194" rx="16" ry="8" fill="#b5622a"/><ellipse cx="124" cy="194" rx="16" ry="8" fill="#b5622a"/>
+<ellipse cx="62" cy="46" rx="12" ry="18" fill="#cf7d3a" transform="rotate(-18 62 46)"/><ellipse cx="62" cy="48" rx="6" ry="10" fill="#f3b2a2" transform="rotate(-18 62 48)"/>
+<ellipse cx="122" cy="46" rx="12" ry="18" fill="#cf7d3a" transform="rotate(18 122 46)"/><ellipse cx="122" cy="48" rx="6" ry="10" fill="#f3b2a2" transform="rotate(18 122 48)"/>
+<circle cx="92" cy="88" r="44" fill="#cf7d3a"/>
+<path d="M92 46 L86 30 L96 44" fill="#cf7d3a"/>
+<ellipse cx="92" cy="104" rx="27" ry="20" fill="#f8dfb8"/>
+<path d="M58 78 Q66 72 74 78 M110 78 Q118 72 126 78" stroke="#8a4a1e" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle cx="74" cy="88" r="9" fill="#2b1a0e"/><circle cx="110" cy="88" r="9" fill="#2b1a0e"/>
+<circle cx="77" cy="84" r="3.4" fill="#fff"/><circle cx="113" cy="84" r="3.4" fill="#fff"/>
+<ellipse cx="92" cy="99" rx="5" ry="3.6" fill="#5a2e14"/>
+<path d="M85 106 Q92 112 99 106" stroke="#5a2e14" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<circle cx="64" cy="102" r="7" fill="#f2949a" opacity=".55"/><circle cx="120" cy="102" r="7" fill="#f2949a" opacity=".55"/>
+<g transform="translate(76 118) scale(.85)">''' + ACORN[ACORN.index('>')+1:-6] + '''</g>
+<ellipse cx="80" cy="138" rx="10" ry="8" fill="#cf7d3a"/><ellipse cx="110" cy="138" rx="10" ry="8" fill="#cf7d3a"/>
+</svg>'''
+
+KICKER = '''<svg viewBox="0 0 220 210" role="img" aria-label="축구를 좋아하는 아이 캐릭터">
+<path d="M84 150 L78 190" stroke="#f3c39b" stroke-width="15" stroke-linecap="round"/>
+<path d="M114 150 L140 176" stroke="#f3c39b" stroke-width="15" stroke-linecap="round"/>
+<path d="M80 172 L77 186" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
+<path d="M132 168 L141 177" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
+<ellipse cx="72" cy="196" rx="16" ry="8" fill="#1d1d1d"/>
+<ellipse cx="150" cy="182" rx="15" ry="8" fill="#1d1d1d" transform="rotate(40 150 182)"/>
+<rect x="70" y="128" width="58" height="30" rx="8" fill="#fff" stroke="#d9d9d9"/>
+<path d="M66 82 L134 82 L138 134 L62 134Z" fill="#1f5fd6"/>
+<path d="M66 82 L42 112 L54 122 L72 102Z M134 82 L158 106 L148 118 L128 102Z" fill="#1f5fd6"/>
+<path d="M88 82 Q100 94 112 82" fill="none" stroke="#fff" stroke-width="5"/>
+<text x="100" y="124" text-anchor="middle" font-family="Jua,sans-serif" font-size="28" fill="#fff">10</text>
+<circle cx="46" cy="124" r="9" fill="#f3c39b"/><circle cx="156" cy="120" r="9" fill="#f3c39b"/>
+<circle cx="70" cy="52" r="7" fill="#f3c39b"/><circle cx="130" cy="52" r="7" fill="#f3c39b"/>
+<circle cx="100" cy="50" r="32" fill="#f6cba6"/>
+<path d="M68 48 Q66 14 100 16 Q134 14 132 48 Q126 30 118 34 L114 22 L106 32 L98 20 L92 32 L84 24 L80 36 Q72 32 68 48Z" fill="#2a1d14"/>
+<circle cx="88" cy="52" r="5" fill="#2a1d14"/><circle cx="112" cy="52" r="5" fill="#2a1d14"/>
+<circle cx="90" cy="50" r="1.8" fill="#fff"/><circle cx="114" cy="50" r="1.8" fill="#fff"/>
+<path d="M88 64 Q100 76 112 64 Z" fill="#c2413a"/>
+<circle cx="78" cy="62" r="6" fill="#f2949a" opacity=".5"/><circle cx="122" cy="62" r="6" fill="#f2949a" opacity=".5"/>
+<g transform="translate(160 160) scale(1.25)">''' + BALL[BALL.index('>')+1:-6] + '''</g>
+</svg>'''
+
+CLUE = ('<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M26 26 L36 36" stroke="#6b4423" stroke-width="6" stroke-linecap="round"/>'
+        '<circle cx="17" cy="17" r="12" fill="#dff1f7" stroke="#c8902e" stroke-width="4"/>'
+        '<path d="M11 13 Q14 9 19 10" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>'
+        '<text x="17" y="22.5" text-anchor="middle" font-family="Jua,sans-serif" font-size="13" fill="#8c2f39">?</text></svg>')
+
+DETECTIVE = '''<svg viewBox="0 0 220 210" role="img" aria-label="꼬마 탐정 캐릭터">
+<rect x="78" y="168" width="16" height="26" rx="6" fill="#4a3a2e"/><rect x="104" y="168" width="16" height="26" rx="6" fill="#4a3a2e"/>
+<ellipse cx="84" cy="197" rx="15" ry="7" fill="#2b1d14"/><ellipse cx="116" cy="197" rx="15" ry="7" fill="#2b1d14"/>
+<path d="M70 96 L130 96 L142 176 L58 176Z" fill="#d4ad72"/>
+<path d="M100 98 L100 176" stroke="#b48a50" stroke-width="2"/>
+<rect x="62" y="140" width="76" height="9" fill="#8a6234"/><rect x="94" y="139" width="12" height="11" rx="2" fill="#e7c36a"/>
+<circle cx="92" cy="118" r="3" fill="#8a6234"/><circle cx="92" cy="160" r="3" fill="#8a6234"/><circle cx="108" cy="118" r="3" fill="#8a6234"/><circle cx="108" cy="160" r="3" fill="#8a6234"/>
+<path d="M70 96 L100 118 L130 96 L122 92 L100 106 L78 92Z" fill="#b48a50"/>
+<path d="M82 92 Q100 102 118 92 L116 100 Q100 108 84 100Z" fill="#3f8f6a"/>
+<path d="M70 100 L50 140 L60 146 L78 118Z" fill="#d4ad72"/><circle cx="54" cy="146" r="9" fill="#f6cba6"/>
+<path d="M130 100 L150 84 L158 92 L136 116Z" fill="#d4ad72"/>
+<circle cx="100" cy="62" r="32" fill="#f6cba6"/>
+<circle cx="68" cy="64" r="7" fill="#f6cba6"/>
+<path d="M70 58 Q72 70 76 76 L72 52Z M130 58 Q128 70 124 76 L128 52Z" fill="#5a3a22"/>
+<path d="M66 50 Q66 18 100 16 Q134 18 134 50Z" fill="#9a6a3e"/>
+<path d="M76 24 L76 50 M88 18 L88 50 M100 16 L100 50 M112 18 L112 50 M124 24 L124 50 M68 30 L132 30 M66 41 L134 41" stroke="#7a4f2a" stroke-width="2.2"/>
+<path d="M60 50 Q100 60 140 50 Q150 50 156 46 Q140 60 100 62 Q60 60 52 50Z" fill="#7a4f2a"/>
+<circle cx="100" cy="15" r="5" fill="#7a4f2a"/>
+<circle cx="88" cy="64" r="5" fill="#2a1d14"/><circle cx="89.8" cy="62" r="1.8" fill="#fff"/>
+<path d="M90 80 Q100 88 110 80" stroke="#7a3a2a" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle cx="80" cy="74" r="6" fill="#f2949a" opacity=".5"/>
+<path d="M140 92 L160 116" stroke="#6b4423" stroke-width="10" stroke-linecap="round"/>
+<circle cx="158" cy="120" r="9" fill="#f6cba6"/>
+<circle cx="118" cy="66" r="22" fill="#dff1f7" fill-opacity=".55" stroke="#c8902e" stroke-width="6"/>
+<path d="M136 80 L148 96" stroke="#c8902e" stroke-width="7" stroke-linecap="round"/>
+<circle cx="115" cy="66" r="9" fill="#2a1d14"/><circle cx="118.5" cy="62" r="3.4" fill="#fff"/>
+<path d="M104 54 Q110 50 118 52" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+</svg>'''
+
+KIDS = [
+  dict(file='minjun.html', id='minjun', name='김민준', title='민준이 학습 체크리스트', h1='민준 탐정의 공부 사건부',
+       intro='할 일을 하나 할 때마다 단서 하나 발견! 단서를 다 모아 사건을 해결하면 ‘참 잘했어요’ 도장을 받아요.',
+       calnote='돋보기가 있는 날은 사건을 해결한(할 일을 다 한) 날이에요.', hubColor='#8c2f39', kind='icons', unit='단서', doneCap='사건 해결!', icon=CLUE, char=DETECTIVE,
+       say=['오늘의 사건, 조사 시작!', '단서 {n}개 발견! {left}개만 더 찾자!', '사건 해결! 오늘 숙제 끝!'],
+       vars='--bg:light-dark(#fbf1ea,#1d1517);--hero:#8c2f39;--heroInk:#fff7ec;--heroDeco:repeating-linear-gradient(90deg,#6e2430 0 22px,#7d2a35 22px 44px);--acc:#8c2f39;--part:light-dark(#f4dcd5,#43262a);--full:light-dark(#e9b98e,#6e4a2a);',
+       search='초등학생 한 아이의 매일 학습 체크리스트. 돋보기를 든 꼬마 탐정 캐릭터가 함께하며 할 일을 하나 할 때마다 단서를 하나 찾고, 모두 마치면 사건 해결과 함께 ‘참 잘했어요’ 도장이 찍힌다. 할 일은 자유롭게 추가·수정하고, 오늘의 공부 달성률·달력·JSON 백업을 제공한다. 숙제 체크표, 스티커판, 습관 트래커와 비슷하다.'),
+  dict(file='junhyung.html', id='junhyung', name='김준형', title='준형이 학습 체크리스트', h1='준형이의 골인 공부',
+       intro='할 일 하나마다 공이 골대로 한 칸! 골인하면 ‘참 잘했어요’ 도장을 받아요.',
+       calnote='축구공이 있는 날은 할 일을 다 한 날이에요.', hubColor='#2f9a50', kind='ball', icon=BALL, char=KICKER,
+       say=['킥오프! 오늘도 출발!', '드리블 {n}번 성공! {left}칸만 더!', '골~인! 오늘 할 일 끝!'],
+       vars='--bg:light-dark(#eef7ee,#141c16);--hero:#2f9a50;--heroInk:#ffffff;--heroDeco:repeating-linear-gradient(90deg,#27884a 0 40px,#2f9a50 40px 80px);--acc:#1f5fd6;--part:light-dark(#d4edd9,#22402b);--full:light-dark(#8fd3a2,#2f6844);',
+       search='초등학생 한 아이의 매일 학습 체크리스트. 축구 캐릭터가 함께하며 할 일을 하나 할 때마다 축구공이 골대로 한 칸씩 움직이고, 모두 마치면 ‘참 잘했어요’ 도장이 찍힌다. 할 일은 자유롭게 추가·수정하고, 오늘의 공부 달성률·달력·JSON 백업을 제공한다. 숙제 체크표, 스티커판, 습관 트래커와 비슷하다.'),
+]
+
+for k in KIDS:
+    cfg = dict(id=k['id'], name=k['name'], kind=k['kind'], unit=k.get('unit',''), doneCap=k.get('doneCap',''), icon=k['icon'], say=k['say'])
+    out = (tpl.replace('__TITLE__', k['title']).replace('__SEARCH__', k['search']).replace('__VARS__', k['vars'])
+              .replace('__CHAR__', k['char']).replace('__H1__', k['h1']).replace('__INTRO__', k['intro'])
+              .replace('__CALNOTE__', k['calnote'])
+              .replace('__CFG__', json.dumps(cfg, ensure_ascii=False).replace('<', '\\u003c')))
+    assert '__' not in out.replace('__proto__', ''), k['file']
+    (here / k['file']).write_text(out, encoding='utf-8')
+    print('wrote', k['file'])
+
+# 첫 화면: 아이 선택
+cards = ''.join(f'<a class="kid" href="{k["file"]}" style="--c:{k["hubColor"]}"><div class="pic">{k["char"]}</div><b>{k["h1"]}</b><span>{k["name"]} 체크리스트 열기 →</span></a>' for k in KIDS)
+hub = f"""<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 아이 학습 체크리스트</title>
+<meta name="description" content="민준이와 준형이의 매일 학습 체크리스트">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{{color-scheme:light dark;--bg:light-dark(#fff8e8,#1a1814);--ink:light-dark(#2b2410,#f3eedd)}}
+*{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Gowun Dodum",sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px 16px}}
+h1{{font-family:Jua,sans-serif;font-weight:400;font-size:clamp(30px,6vw,46px);line-height:1.1;margin:0 0 6px;text-align:center}}
+p{{text-align:center;margin:0 0 24px}}
+.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;max-width:760px;width:100%}}
+.kid{{display:grid;justify-items:center;gap:6px;padding:20px;border-radius:24px;background:var(--c);color:#fff;text-decoration:none;transition:transform .2s}}
+.kid:hover,.kid:focus-visible{{transform:translateY(-4px)}}.kid:focus-visible{{outline:4px solid var(--ink);outline-offset:3px}}
+.pic{{width:min(220px,70%)}}.pic svg{{width:100%;height:auto;display:block}}
+.kid b{{font-family:Jua,sans-serif;font-weight:400;font-size:26px}}.kid span{{opacity:.9}}
+@media(prefers-reduced-motion:reduce){{.kid{{transition:none}}}}
+</style></head><body><main>
+<h1>우리 아이 학습 체크리스트</h1><p>이름을 눌러 오늘의 공부를 체크해요.</p>
+<div class="grid">{cards}</div></main></body></html>
+"""
+(here / 'index.html').write_text(hub, encoding='utf-8')
+print('wrote index.html')
