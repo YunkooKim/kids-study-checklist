@@ -98,6 +98,10 @@ textarea{width:100%;min-height:140px;font:13px/1.4 ui-monospace,monospace;border
 .editor li button.del.sure{background:var(--red);color:#fff}
 .addf{display:flex;gap:8px;flex-wrap:wrap}.addf input{flex:1 1 200px}
 .addf button{min-height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--ok);color:#fff;font-family:Jua,sans-serif;font-size:17px}
+.gh{margin-top:18px;padding-top:16px;border-top:2px dashed var(--line)}
+.gh h3{font-family:Jua,sans-serif;font-weight:400;font-size:20px;margin:0 0 4px}
+.ghstat{margin:0 0 10px;font-size:15px}.ghstat.ok{color:var(--ok)}.ghstat.err{color:var(--red)}
+.gh summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--soft)}
 footer{padding:28px 16px 40px;color:var(--soft);font-size:14px;text-align:center}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -173,6 +177,17 @@ footer{padding:28px 16px 40px;color:var(--soft);font-size:14px;text-align:center
       <button id="showjson" class="ghost">내용 보기 / 붙여넣기</button>
     </div>
     <p id="note" role="status"></p>
+    <div class="gh">
+      <h3>GitHub 자동 저장</h3>
+      <p id="ghstat" class="ghstat" role="status"></p>
+      <div class="btns"><button id="ghnow" hidden>지금 GitHub에 저장</button><button id="ghpull" class="ghost" hidden>GitHub에서 다시 받기</button></div>
+      <details id="ghset">
+        <summary>GitHub 연결 설정</summary>
+        <p class="sub">한 번만 연결하면 체크할 때마다 저장소(YunkooKim/kids-study-data)에 JSON 파일로 자동 저장돼요. 민준이·준형이 페이지가 같은 연결을 함께 써요.</p>
+        <form id="ghform" class="addf"><input id="ghtok" type="password" autocomplete="off" spellcheck="false" placeholder="GitHub 토큰 (github_pat_로 시작)" aria-label="GitHub 토큰"><button>연결</button></form>
+        <div class="btns" style="margin-top:10px"><button type="button" id="ghoff" class="ghost" hidden>연결 해제</button></div>
+      </details>
+    </div>
     <div id="jsonbox" hidden>
       <textarea id="ta" aria-label="JSON 기록"></textarea>
       <div class="btns" style="margin-top:8px"><button id="applyta" class="ghost">붙여넣은 JSON 합치기</button></div>
@@ -183,7 +198,7 @@ footer{padding:28px 16px 40px;color:var(--soft);font-size:14px;text-align:center
 
 <script>
 {
-const CFG={"id": "junhyung", "name": "김준형", "kind": "ball", "unit": "", "doneCap": "", "icon": "\u003csvg viewBox=\"0 0 40 40\" aria-hidden=\"true\">\u003ccircle cx=\"20\" cy=\"20\" r=\"18\" fill=\"#fff\" stroke=\"#222\" stroke-width=\"1.6\"/>\u003cpolygon points=\"20,13 26.7,17.8 24.1,25.7 15.9,25.7 13.3,17.8\" fill=\"#222\"/>\u003cpath d=\"M20 13V3.5M26.7 17.8L35.5 14.5M24.1 25.7L29.5 33.5M15.9 25.7L10.5 33.5M13.3 17.8L4.5 14.5\" stroke=\"#222\" stroke-width=\"1.5\"/>\u003cpath d=\"M15 3.2 20 6.5 25 3.2Z M34.5 10 35 17 38 19Z M2 19 5 17 5.5 10Z M8 31 12.5 35.5 13 33Z M27 33 27.5 35.5 32 31Z\" fill=\"#222\"/>\u003c/svg>", "say": ["킥오프! 오늘도 출발!", "드리블 {n}번 성공! {left}칸만 더!", "골~인! 오늘 할 일 끝!"]};
+const CFG={"id": "junhyung", "name": "김준형", "kind": "ball", "unit": "", "doneCap": "", "icon": "\u003csvg viewBox=\"0 0 40 40\" aria-hidden=\"true\">\u003ccircle cx=\"20\" cy=\"20\" r=\"18\" fill=\"#fff\" stroke=\"#222\" stroke-width=\"1.6\"/>\u003cpolygon points=\"20,13 26.7,17.8 24.1,25.7 15.9,25.7 13.3,17.8\" fill=\"#222\"/>\u003cpath d=\"M20 13V3.5M26.7 17.8L35.5 14.5M24.1 25.7L29.5 33.5M15.9 25.7L10.5 33.5M13.3 17.8L4.5 14.5\" stroke=\"#222\" stroke-width=\"1.5\"/>\u003cpath d=\"M15 3.2 20 6.5 25 3.2Z M34.5 10 35 17 38 19Z M2 19 5 17 5.5 10Z M8 31 12.5 35.5 13 33Z M27 33 27.5 35.5 32 31Z\" fill=\"#222\"/>\u003c/svg>", "say": ["킥오프! 오늘도 출발!", "드리블 {n}번 성공! {left}칸만 더!", "골~인! 오늘 할 일 끝!"], "repo": "YunkooKim/kids-study-data"};
 const KEY='kidsChecklist.v2.'+CFG.id, OLD='kidsChecklist.v1';
 const DEFAULT_ITEMS=[{id:'eng_hw',name:'영어숙제'},{id:'math',name:'왕수학 문제집 풀이'},{id:'eng_read',name:'영어책 리딩 (5권)'},{id:'kor_read',name:'한글책 읽기 (30분)'}];
 const WD=['일','월','화','수','목','금','토'];
@@ -225,7 +240,7 @@ let cur=todayKey(),range='week',calMonth=cur.slice(0,7);
 function persist(){
   data.updatedAt=new Date().toISOString();
   try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){note('이 브라우저에서는 자동 저장이 막혀 있어요. JSON으로 꼭 저장해 주세요.')}
-  showSaved();
+  showSaved();ghSchedule();
 }
 function showSaved(){$('saved').textContent=data.updatedAt?new Date(data.updatedAt).toLocaleString('ko-KR'):'-'}
 const rec=day=>data.records[day]||{};
@@ -349,7 +364,68 @@ function merge(text){
 $('load').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(merge);e.target.value=''};
 $('applyta').onclick=()=>merge($('ta').value);
 
-showSaved();render();
+// ---- GitHub 자동 저장 (비공개 저장소에 data/<아이>.json) ----
+const GHK='kidsChecklist.gh',API=`https://api.github.com/repos/${CFG.repo}/contents/data/${CFG.id}.json`;
+let gh=null,ghSha=null,ghTimer=null,ghBusy=false,ghAgain=false;
+try{gh=JSON.parse(localStorage.getItem(GHK)||'null')}catch(e){}
+const enc=t=>{const b=new TextEncoder().encode(t);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)};
+const dec=c=>new TextDecoder().decode(Uint8Array.from(atob(c.replace(/\s/g,'')),ch=>ch.charCodeAt(0)));
+const hm=()=>new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+function ghStat(t,cls){const el=$('ghstat');el.textContent=t;el.className='ghstat'+(cls?' '+cls:'')}
+function ghUi(){const on=!!gh;$('ghnow').hidden=$('ghpull').hidden=$('ghoff').hidden=!on;if(!on)ghStat('읽기 전용 · GitHub 기록을 보여주지만, 여기서 체크한 건 이 휴대폰에만 저장돼요.')}
+async function ghReq(method,body){
+  return fetch(API,{method,cache:'no-store',headers:{...(gh?{Authorization:'Bearer '+gh.token}:{}),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined});
+}
+function ghErr(r){
+  const st=r&&r.status;
+  ghStat(st===401?'토큰이 틀렸거나 만료됐어요. 연결 설정에서 새 토큰을 넣어 주세요.':st===403||st===404?'저장소 권한이 없어요. 토큰에 kids-study-data 쓰기 권한이 있는지 확인해 주세요.':'GitHub에 연결하지 못했어요. 인터넷이 되면 다음 체크 때 다시 저장해요.','err');
+}
+async function ghGet(){const r=await ghReq('GET');if(r.status===404){ghSha=null;return null}if(!r.ok)throw r;const j=await r.json();ghSha=j.sha;return JSON.parse(dec(j.content))}
+async function ghPush(){
+  if(!gh)return;if(ghBusy){ghAgain=true;return}
+  ghBusy=true;clearTimeout(ghTimer);ghStat('GitHub에 저장 중…');
+  try{
+    for(let t=0;t<3;t++){
+      if(t>0||ghSha===null)await ghGet();
+      const r=await ghReq('PUT',{message:`${CFG.name} 기록 ${todayKey()}`,content:enc(json()),...(ghSha?{sha:ghSha}:{})});
+      if(r.ok){ghSha=(await r.json()).content.sha;ghStat(`GitHub에 저장됨 · ${hm()}`,'ok');return}
+      if(r.status!==409&&r.status!==422)throw r;
+    }
+    throw null;
+  }catch(e){ghErr(e)}
+  finally{ghBusy=false;if(ghAgain){ghAgain=false;ghPush()}}
+}
+function ghSchedule(){if(!gh)return;clearTimeout(ghTimer);ghStat('저장 대기 중…');ghTimer=setTimeout(ghPush,2500)}
+// 열 때: GitHub 쪽이 더 최근이면 받아오고, 이 폰이 더 최근이면 올린다
+async function ghSync(force){
+  if(ghBusy)return;if(gh)ghStat('GitHub 확인 중…');
+  try{
+    const remote=await ghGet(),x=remote&&extract(remote);
+    if(x&&x.other)return ghStat('GitHub 파일이 다른 아이 기록이에요.','err');
+    if(x&&(force||!data.updatedAt||(remote.updatedAt||'')>data.updatedAt)){
+      if(x.items)ITEMS=data.items=x.items;data.records=x.records;data.updatedAt=remote.updatedAt||null;
+      try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
+      showSaved();render();if(!$('editor').hidden)renderEditor();
+      ghStat(`GitHub에서 최신 기록을 받았어요 · ${hm()}`,'ok');
+    }else if(gh&&data.updatedAt&&(!remote||(remote.updatedAt||'')<data.updatedAt))await ghPush();
+    else if(gh)ghStat(`GitHub와 같아요 · ${hm()}`,'ok');
+  }catch(e){if(gh)ghErr(e)}
+}
+$('ghform').addEventListener('submit',async e=>{
+  e.preventDefault();const t=$('ghtok').value.trim();if(!t)return;
+  gh={token:t};$('ghtok').value='';
+  try{localStorage.setItem(GHK,JSON.stringify(gh))}catch(err){}
+  ghUi();await ghSync();
+  if($('ghstat').className.includes('err')){gh=null;try{localStorage.removeItem(GHK)}catch(err){}ghUi();ghStat('연결 실패: 토큰과 저장소 권한을 확인해 주세요.','err')}
+  else $('ghset').open=false;
+});
+$('ghoff').onclick=()=>{gh=null;ghSha=null;try{localStorage.removeItem(GHK)}catch(e){}ghUi();$('ghset').open=false};
+$('ghnow').onclick=()=>ghPush();
+$('ghpull').onclick=()=>ghSync(true);
+addEventListener('pageshow',e=>{if(e.persisted)ghSync()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ghSync()});
+
+showSaved();render();ghUi();ghSync();
 }
 </script>
 </body>

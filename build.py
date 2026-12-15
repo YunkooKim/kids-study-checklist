@@ -91,6 +91,8 @@ DETECTIVE = '''<svg viewBox="0 0 220 210" role="img" aria-label="꼬마 탐정 �
 <path d="M104 54 Q110 50 118 52" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
 </svg>'''
 
+DATA_REPO = 'YunkooKim/kids-study-data'  # 기록(JSON)을 저장할 공개 저장소
+
 KIDS = [
   dict(file='minjun.html', id='minjun', name='김민준', title='민준이 학습 체크리스트', h1='민준 탐정의 공부 사건부',
        intro='할 일을 하나 할 때마다 단서 하나 발견! 단서를 다 모아 사건을 해결하면 ‘참 잘했어요’ 도장을 받아요.',
@@ -107,10 +109,10 @@ KIDS = [
 ]
 
 for k in KIDS:
-    cfg = dict(id=k['id'], name=k['name'], kind=k['kind'], unit=k.get('unit',''), doneCap=k.get('doneCap',''), icon=k['icon'], say=k['say'])
+    cfg = dict(id=k['id'], name=k['name'], kind=k['kind'], unit=k.get('unit',''), doneCap=k.get('doneCap',''), icon=k['icon'], say=k['say'], repo=DATA_REPO)
     out = (tpl.replace('__TITLE__', k['title']).replace('__SEARCH__', k['search']).replace('__VARS__', k['vars'])
               .replace('__CHAR__', k['char']).replace('__H1__', k['h1']).replace('__INTRO__', k['intro'])
-              .replace('__CALNOTE__', k['calnote'])
+              .replace('__CALNOTE__', k['calnote']).replace('__REPO__', DATA_REPO)
               .replace('__CFG__', json.dumps(cfg, ensure_ascii=False).replace('<', '\\u003c')))
     assert '__' not in out.replace('__proto__', ''), k['file']
     (here / k['file']).write_text(out, encoding='utf-8')
