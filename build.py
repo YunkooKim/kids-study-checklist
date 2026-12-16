@@ -130,12 +130,41 @@ TENNIS = '''<svg viewBox="0 0 220 210" role="img" aria-label="테니스 라켓�
 <g transform="translate(150 150) scale(.42)"><circle cx="20" cy="20" r="17" fill="#d4e83f" stroke="#a9ba22" stroke-width="2"/><path d="M7 9 Q17 20 7 31 M33 9 Q23 20 33 31" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g>
 </svg>'''
 
+COURT_ART = '''<svg class="heroart" viewBox="0 0 1200 420" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<defs>
+<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>
+<linearGradient id="fadeL" x1="0" x2="1"><stop offset="0" stop-color="#05080d" stop-opacity=".55"/><stop offset=".62" stop-color="#05080d" stop-opacity=".18"/><stop offset="1" stop-color="#05080d" stop-opacity="0"/></linearGradient>
+<g id="srv" fill="#0b0f16" stroke="#0b0f16" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-12 0 L-5 -58 M5 -58 L14 0" stroke-width="10" fill="none"/>
+<rect x="-13" y="-112" width="26" height="58" rx="9" stroke="none"/>
+<circle cx="1" cy="-124" r="10.5" stroke="none"/>
+<path d="M8 -106 L16 -148 L19 -176" stroke-width="6.5" fill="none"/>
+<path d="M-8 -106 L-27 -122 L-33 -146" stroke-width="6.5" fill="none"/>
+<path d="M-33 -146 L-37 -164" stroke-width="4"/>
+<ellipse cx="-39" cy="-182" rx="9" ry="13" fill="none" stroke-width="3"/>
+</g>
+</defs>
+<rect width="1200" height="420" fill="#2f5c3c"/>
+<g transform="rotate(-22 860 210)">
+<rect x="600" y="-160" width="820" height="620" fill="#3d4f8f"/>
+<path d="M640 -160 V460 M720 -160 V460 M600 150 H1420 M720 150 H1420" stroke="#f4f6fa" stroke-width="6" fill="none"/>
+</g>
+<g transform="rotate(34 600 210)" fill="#03060b" opacity=".5" filter="url(#soft)">
+<rect x="-260" y="-400" width="300" height="1300"/><rect x="160" y="-400" width="150" height="1300"/>
+<rect x="430" y="-400" width="230" height="1300"/><rect x="800" y="-400" width="120" height="1300"/><rect x="1040" y="-400" width="260" height="1300"/>
+</g>
+<use href="#srv" transform="matrix(.95 0 1.05 -.42 952 336)" opacity=".55"/>
+<use href="#srv" transform="translate(952 336) scale(.95)"/>
+<circle cx="972" cy="116" r="5" fill="#d4e83f"/>
+<rect width="1200" height="420" fill="url(#fadeL)"/>
+</svg>'''
+
 KIDS = [
   dict(file='minjun.html', id='minjun', name='김민준', title='민준이 학습 체크리스트', h1='민준이의 테니스 공부',
        intro='할 일을 하나 할 때마다 테니스공 하나! 다 모으면 게임 셋, ‘참 잘했어요’ 도장을 받아요.',
-       calnote='테니스공이 있는 날은 할 일을 다 한 날이에요.', hubColor='#c4572f', app='민준 공부', kind='icons', unit='테니스공', doneCap='게임 셋!', icon=TBALL, char=TENNIS,
+       calnote='테니스공이 있는 날은 할 일을 다 한 날이에요.', hubColor='#2b3f73', art=COURT_ART, app='민준 공부', kind='icons', unit='테니스공', doneCap='게임 셋!', icon=TBALL, char=TENNIS,
        say=['서브 준비! 오늘도 시작!', '{n}포인트 땄다! {left}포인트만 더!', '게임 셋! 오늘 숙제 끝!'],
-       vars='--bg:light-dark(#fbf1ec,#1f1612);--hero:#c4572f;--heroInk:#ffffff;--heroDeco:linear-gradient(#fff 0 4px,#a94824 4px);--acc:#b24e2a;--part:light-dark(#f6dccf,#3e2a22);--full:light-dark(#ecb59a,#6e3f2a);',
+       vars='--bg:light-dark(#eef1f8,#11161f);--hero:#2b3f73;--heroInk:#ffffff;--heroDeco:linear-gradient(#fff 0 4px,#2f5c3c 4px);--acc:#3d4f8f;--part:light-dark(#dfe4f3,#232b40);--full:light-dark(#b3bfe4,#3a4a7c);',
        search='초등학생 한 아이의 매일 학습 체크리스트. 테니스 라켓을 든 캐릭터가 함께하며 할 일을 하나 할 때마다 테니스공이 하나씩 채워지고, 모두 마치면 게임 셋과 함께 ‘참 잘했어요’ 도장이 찍힌다. 할 일은 자유롭게 추가·수정하고, 오늘의 공부 달성률·달력·JSON 백업을 제공한다. 숙제 체크표, 스티커판, 습관 트래커와 비슷하다.'),
   dict(file='junhyung.html', id='junhyung', name='김준형', title='준형이 학습 체크리스트', h1='준형이의 골인 공부',
        intro='할 일 하나마다 공이 골대로 한 칸! 골인하면 ‘참 잘했어요’ 도장을 받아요.',
@@ -179,7 +208,7 @@ for k in KIDS:
     make_icon(k['id'], nest(k['char'], 36, 60, 440, 420), k['hubColor'], nest(k['char'], 106, 116, 300, 286))
     out = (tpl.replace('__APPHEAD__', app_head(k['id'], k['app'], k['hubColor'], k['file'])).replace('__TITLE__', k['title']).replace('__SEARCH__', k['search']).replace('__VARS__', k['vars'])
               .replace('__CHAR__', k['char']).replace('__H1__', k['h1']).replace('__INTRO__', k['intro'])
-              .replace('__CALNOTE__', k['calnote']).replace('__REPO__', DATA_REPO)
+              .replace('__CALNOTE__', k['calnote']).replace('__HEROART__', k.get('art','')).replace('__REPO__', DATA_REPO)
               .replace('__CFG__', json.dumps(cfg, ensure_ascii=False).replace('<', '\\u003c')))
     assert '__' not in out.replace('__proto__', ''), k['file']
     (here / k['file']).write_text(out, encoding='utf-8')
