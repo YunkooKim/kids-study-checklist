@@ -93,13 +93,42 @@ DETECTIVE = '''<svg viewBox="0 0 220 210" role="img" aria-label="꼬마 탐정 �
 
 DATA_REPO = 'YunkooKim/kids-study-data'  # 기록(JSON)을 저장할 공개 저장소
 
+TBALL = ('<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#d4e83f" stroke="#a9ba22" stroke-width="1.5"/>'
+         '<path d="M7 9 Q17 20 7 31 M33 9 Q23 20 33 31" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>')
+
+TENNIS = '''<svg viewBox="0 0 220 210" role="img" aria-label="테니스를 좋아하는 아이 캐릭터">
+<rect x="80" y="150" width="15" height="34" rx="6" fill="#f3c39b"/><rect x="106" y="150" width="15" height="34" rx="6" fill="#f3c39b"/>
+<rect x="80" y="172" width="15" height="12" fill="#fff"/><rect x="106" y="172" width="15" height="12" fill="#fff"/>
+<path d="M70 184 h28 a6 6 0 0 1 0 12 h-28 a6 6 0 0 1 0-12Z M103 184 h28 a6 6 0 0 1 0 12 h-28 a6 6 0 0 1 0-12Z" fill="#fff" stroke="#9aa4b1" stroke-width="2"/>
+<rect x="72" y="128" width="56" height="28" rx="7" fill="#24427a"/>
+<path d="M68 90 L132 90 L136 134 L64 134Z" fill="#fff" stroke="#d9dee6" stroke-width="1.5"/>
+<path d="M66 118 L134 118" stroke="#9fc22d" stroke-width="5"/>
+<path d="M86 90 L100 104 L114 90 L108 90 L100 98 L92 90Z" fill="#9fc22d"/>
+<path d="M68 92 L50 124 L60 130 L76 106Z" fill="#fff" stroke="#d9dee6" stroke-width="1.5"/><circle cx="54" cy="130" r="8.5" fill="#f3c39b"/>
+<path d="M130 94 L152 74" stroke="#fff" stroke-width="16" stroke-linecap="round"/><path d="M146 80 L160 66" stroke="#f3c39b" stroke-width="11" stroke-linecap="round"/>
+<path d="M156 70 L170 50" stroke="#2b2b2b" stroke-width="7" stroke-linecap="round"/>
+<g transform="rotate(32 184 30)"><clipPath id="tnclip"><ellipse cx="184" cy="30" rx="15" ry="21"/></clipPath>
+<g clip-path="url(#tnclip)" stroke="#e9edf2" stroke-width="1.4"><path d="M169 18H199M169 24H199M169 30H199M169 36H199M169 42H199M175 9V51M181 9V51M187 9V51M193 9V51"/></g>
+<ellipse cx="184" cy="30" rx="15" ry="21" fill="none" stroke="#d0453a" stroke-width="5"/></g>
+<circle cx="160" cy="64" r="6.5" fill="#f3c39b"/>
+<g transform="translate(184 74) scale(.5)"><circle cx="20" cy="20" r="17" fill="#d4e83f" stroke="#a9ba22" stroke-width="2"/><path d="M7 9 Q17 20 7 31 M33 9 Q23 20 33 31" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g>
+<circle cx="70" cy="56" r="7" fill="#f3c39b"/><circle cx="130" cy="56" r="7" fill="#f3c39b"/>
+<circle cx="100" cy="54" r="32" fill="#f6cba6"/>
+<path d="M68 50 Q66 18 100 18 Q134 18 132 50 Q120 34 100 36 Q80 34 68 50Z" fill="#6b4226"/>
+<path d="M68 42 Q100 30 132 42 L132 51 Q100 39 68 51Z" fill="#e0362b"/>
+<circle cx="88" cy="58" r="5" fill="#2a1d14"/><circle cx="112" cy="58" r="5" fill="#2a1d14"/>
+<circle cx="90" cy="56" r="1.8" fill="#fff"/><circle cx="114" cy="56" r="1.8" fill="#fff"/>
+<path d="M89 70 Q100 79 111 70" stroke="#a83a2a" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle cx="78" cy="66" r="6" fill="#f2949a" opacity=".5"/><circle cx="122" cy="66" r="6" fill="#f2949a" opacity=".5"/>
+</svg>'''
+
 KIDS = [
-  dict(file='minjun.html', id='minjun', name='김민준', title='민준이 학습 체크리스트', h1='민준 탐정의 공부 사건부',
-       intro='할 일을 하나 할 때마다 단서 하나 발견! 단서를 다 모아 사건을 해결하면 ‘참 잘했어요’ 도장을 받아요.',
-       calnote='돋보기가 있는 날은 사건을 해결한(할 일을 다 한) 날이에요.', hubColor='#8c2f39', app='민준 공부', kind='icons', unit='단서', doneCap='사건 해결!', icon=CLUE, char=DETECTIVE,
-       say=['오늘의 사건, 조사 시작!', '단서 {n}개 발견! {left}개만 더 찾자!', '사건 해결! 오늘 숙제 끝!'],
-       vars='--bg:light-dark(#fbf1ea,#1d1517);--hero:#8c2f39;--heroInk:#fff7ec;--heroDeco:repeating-linear-gradient(90deg,#6e2430 0 22px,#7d2a35 22px 44px);--acc:#8c2f39;--part:light-dark(#f4dcd5,#43262a);--full:light-dark(#e9b98e,#6e4a2a);',
-       search='초등학생 한 아이의 매일 학습 체크리스트. 돋보기를 든 꼬마 탐정 캐릭터가 함께하며 할 일을 하나 할 때마다 단서를 하나 찾고, 모두 마치면 사건 해결과 함께 ‘참 잘했어요’ 도장이 찍힌다. 할 일은 자유롭게 추가·수정하고, 오늘의 공부 달성률·달력·JSON 백업을 제공한다. 숙제 체크표, 스티커판, 습관 트래커와 비슷하다.'),
+  dict(file='minjun.html', id='minjun', name='김민준', title='민준이 학습 체크리스트', h1='민준이의 테니스 공부',
+       intro='할 일을 하나 할 때마다 테니스공 하나! 다 모으면 게임 셋, ‘참 잘했어요’ 도장을 받아요.',
+       calnote='테니스공이 있는 날은 할 일을 다 한 날이에요.', hubColor='#2a6fb5', app='민준 공부', kind='icons', unit='테니스공', doneCap='게임 셋!', icon=TBALL, char=TENNIS,
+       say=['서브 준비! 오늘도 시작!', '{n}포인트 땄다! {left}포인트만 더!', '게임 셋! 오늘 숙제 끝!'],
+       vars='--bg:light-dark(#eef4fb,#121a23);--hero:#2a6fb5;--heroInk:#ffffff;--heroDeco:linear-gradient(#fff 0 4px,#235d99 4px);--acc:#2a6fb5;--part:light-dark(#dde9f6,#22303f);--full:light-dark(#a9c9ec,#2c4a6e);',
+       search='초등학생 한 아이의 매일 학습 체크리스트. 라켓을 든 테니스 소년 캐릭터가 함께하며 할 일을 하나 할 때마다 테니스공이 하나씩 채워지고, 모두 마치면 게임 셋과 함께 ‘참 잘했어요’ 도장이 찍힌다. 할 일은 자유롭게 추가·수정하고, 오늘의 공부 달성률·달력·JSON 백업을 제공한다. 숙제 체크표, 스티커판, 습관 트래커와 비슷하다.'),
   dict(file='junhyung.html', id='junhyung', name='김준형', title='준형이 학습 체크리스트', h1='준형이의 골인 공부',
        intro='할 일 하나마다 공이 골대로 한 칸! 골인하면 ‘참 잘했어요’ 도장을 받아요.',
        calnote='축구공이 있는 날은 할 일을 다 한 날이에요.', hubColor='#2f9a50', app='준형 공부', kind='ball', icon=BALL, char=KICKER,
