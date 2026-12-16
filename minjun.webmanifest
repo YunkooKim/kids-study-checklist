@@ -4,8 +4,8 @@
  "start_url": "./minjun.html",
  "scope": "./",
  "display": "standalone",
- "background_color": "#2a6fb5",
- "theme_color": "#2a6fb5",
+ "background_color": "#c4572f",
+ "theme_color": "#c4572f",
  "icons": [
   {
    "src": "icons/minjun-192.png",
